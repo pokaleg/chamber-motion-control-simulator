@@ -113,3 +113,14 @@ const char* ChamberSimulator::stateToString(ChamberState state) {
         case ChamberState::FAULT: return "FAULT";
     }
     return "UNKNOWN";
+}
+
+void ChamberSimulator::controlLoop() {
+    constexpr auto kPeriod = std::chrono::milliseconds(10);
+    constexpr double kDtSec = 0.01;
+    auto next_wakeup = std::chrono::steady_clock::now() + kPeriod;
+
+    while (running_) {
+        const auto tick_start = std::chrono::steady_clock::now();
+        const double jitter_us = std::abs(
+            std::chrono::duration<double, std::micro>(tick_start - (next_wakeup - kPeriod)).count());
