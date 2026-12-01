@@ -21,3 +21,11 @@ double PIDController::compute(double setpoint, double measured, double dt_second
 
     integral_ += error * dt_seconds;
     integral_ = std::clamp(integral_, -integral_limit_, integral_limit_);
+
+    double derivative = 0.0;
+    if (has_prev_) {
+        derivative = (error - prev_error_) / dt_seconds;
+    } else {
+        has_prev_ = true;
+    }
+    prev_error_ = error;
