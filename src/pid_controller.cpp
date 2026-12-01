@@ -32,3 +32,10 @@ double PIDController::compute(double setpoint, double measured, double dt_second
 
     const double raw_output = (kp_ * error) + (ki_ * integral_) + (kd_ * derivative);
     return std::clamp(raw_output, out_min_, out_max_);
+}
+
+void PIDController::reset() {
+    prev_error_ = 0.0;
+    integral_ = 0.0;
+    has_prev_ = false;
+}
