@@ -15,3 +15,12 @@ enum class ChamberState {
     RAMPING,
     STABILIZING,
     FAULT
+};
+
+struct TelemetryRecord {
+    double elapsed_ms;
+    ChamberState state;
+    double setpoint_mtorr;
+    double pressure_mtorr;
+    double valve_cmd_pct;
+    double loop_jitter_us;
