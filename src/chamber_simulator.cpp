@@ -101,3 +101,15 @@ bool ChamberSimulator::exportCsv(const std::string& file_path) const {
             << row.pressure_mtorr << ","
             << row.valve_cmd_pct << ","
             << row.loop_jitter_us << "\n";
+    }
+    return true;
+}
+
+const char* ChamberSimulator::stateToString(ChamberState state) {
+    switch (state) {
+        case ChamberState::IDLE: return "IDLE";
+        case ChamberState::RAMPING: return "RAMPING";
+        case ChamberState::STABILIZING: return "STABILIZING";
+        case ChamberState::FAULT: return "FAULT";
+    }
+    return "UNKNOWN";
