@@ -16,3 +16,12 @@ inline CanFrame encodePressureTelemetry(uint32_t can_id, double pressure_mtorr) 
     frame.dlc = sizeof(double);
     std::memcpy(frame.data.data(), &pressure_mtorr, sizeof(double));
     return frame;
+}
+
+inline double decodePressureTelemetry(const CanFrame& frame) {
+    double pressure_mtorr = 0.0;
+    if (frame.dlc >= sizeof(double)) {
+        std::memcpy(&pressure_mtorr, frame.data.data(), sizeof(double));
+    }
+    return pressure_mtorr;
+}
