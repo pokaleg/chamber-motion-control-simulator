@@ -144,3 +144,29 @@ void ChamberSimulator::controlLoop() {
                 const double rel_error = std::abs(pressure_mtorr_ - setpoint_mtorr_) /
                                          std::max(1.0, setpoint_mtorr_);
                 if (rel_error < 0.02) {
+                    state_ = ChamberState::STABILIZING;
+                } else {
+                    state_ = ChamberState::RAMPING;
+                }
+            }
+
+            const double elapsed_ms =
+                std::chrono::duration<double, std::milli>(tick_start - start_time_).count();
+
+            const CanFrame tx_frame = encodePressureTelemetry(0x210, pressure_mtorr_);
+            const double decoded_pressure = decodePressureTelemetry(tx_frame);
+
+            history_.push_back(TelemetryRecord{
+                elapsed_ms,
+                state_,
+                setpoint_mtorr_,
+                decoded_pressure,
+                valve_cmd_pct_,
+                jitter_us
+            });
+        }
+
+        std::this_thread::sleep_until(next_wakeup);
+        next_wakeup += kPeriod;
+    }
+}
