@@ -1,0 +1,13 @@
+// src/pid_controller.cpp
+#include "pid_controller.hpp"
+
+#include <algorithm>
+
+PIDController::PIDController(double kp, double ki, double kd,
+                           double out_min, double out_max, double integral_limit)
+    : kp_(kp),
+      ki_(ki),
+      kd_(kd),
+      out_min_(out_min),
+      out_max_(out_max),
+      integral_limit_(integral_limit) {}
