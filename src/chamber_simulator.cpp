@@ -124,3 +124,23 @@ void ChamberSimulator::controlLoop() {
         const auto tick_start = std::chrono::steady_clock::now();
         const double jitter_us = std::abs(
             std::chrono::duration<double, std::micro>(tick_start - (next_wakeup - kPeriod)).count());
+
+        {
+            std::lock_guard<std::mutex> lock(mtx_);
+
+            if (pressure_mtorr_ > max_safe_pressure_mtorr_ || pressure_mtorr_ < min_safe_pressure_mtorr_) {
+                state_ = ChamberState::FAULT;
+                valve_cmd_pct_ = 0.0;
+            } else if (state_ == ChamberState::RAMPING || state_ == ChamberState::STABILIZING) {
+                const double cmd = pid_.compute(setpoint_mtorr_, pressure_mtorr_, kDtSec);
+                valve_cmd_pct_ = cmd;
+
+                const double pump_rate = 0.08;
+                pressure_mtorr_ += (setpoint_mtorr_ - pressure_mtorr_) * pump_rate + (cmd * 12.0);
+                if (pressure_mtorr_ < min_safe_pressure_mtorr_) {
+                    pressure_mtorr_ = min_safe_pressure_mtorr_;
+                }
+
+                const double rel_error = std::abs(pressure_mtorr_ - setpoint_mtorr_) /
+                                         std::max(1.0, setpoint_mtorr_);
+                if (rel_error < 0.02) {
