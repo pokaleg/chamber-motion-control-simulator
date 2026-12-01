@@ -18,3 +18,6 @@ double PIDController::compute(double setpoint, double measured, double dt_second
     }
 
     const double error = setpoint - measured;
+
+    integral_ += error * dt_seconds;
+    integral_ = std::clamp(integral_, -integral_limit_, integral_limit_);
