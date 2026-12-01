@@ -11,3 +11,10 @@ PIDController::PIDController(double kp, double ki, double kd,
       out_min_(out_min),
       out_max_(out_max),
       integral_limit_(integral_limit) {}
+
+double PIDController::compute(double setpoint, double measured, double dt_seconds) {
+    if (dt_seconds <= 0.0) {
+        return 0.0;
+    }
+
+    const double error = setpoint - measured;
