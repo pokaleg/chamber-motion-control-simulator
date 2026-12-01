@@ -30,3 +30,18 @@ void ChamberSimulator::stop() {
     }
     if (control_thread_.joinable()) {
         control_thread_.join();
+    }
+}
+
+bool ChamberSimulator::commandTargetPressure(double target_mtorr) {
+    std::lock_guard<std::mutex> lock(mtx_);
+    if (state_ == ChamberState::FAULT) {
+        return false;
+    }
+    if (target_mtorr < min_safe_pressure_mtorr_ || target_mtorr > max_safe_pressure_mtorr_) {
+        state_ = ChamberState::FAULT;
+        return false;
+    }
+    setpoint_mtorr_ = target_mtorr;
+    pid_.reset();
+    state_ = ChamberState::RAMPING;
