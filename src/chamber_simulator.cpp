@@ -67,3 +67,19 @@ bool ChamberSimulator::clearFault() {
     }
     pid_.reset();
     state_ = ChamberState::IDLE;
+    return true;
+}
+
+ChamberState ChamberSimulator::getState() const {
+    std::lock_guard<std::mutex> lock(mtx_);
+    return state_;
+}
+
+double ChamberSimulator::getPressure() const {
+    std::lock_guard<std::mutex> lock(mtx_);
+    return pressure_mtorr_;
+}
+
+std::vector<TelemetryRecord> ChamberSimulator::getTelemetrySnapshot() const {
+    std::lock_guard<std::mutex> lock(mtx_);
+    return history_;
