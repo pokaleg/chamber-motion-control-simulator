@@ -45,3 +45,23 @@ public:
     bool exportCsv(const std::string& file_path) const;
 
     static const char* stateToString(ChamberState state);
+
+private:
+    void controlLoop();
+
+    double max_safe_pressure_mtorr_;
+    double min_safe_pressure_mtorr_;
+
+    mutable std::mutex mtx_;
+    std::atomic<bool> running_{false};
+    std::thread control_thread_;
+
+    ChamberState state_{ChamberState::IDLE};
+    double pressure_mtorr_{760000.0};
+    double setpoint_mtorr_{760000.0};
+    double valve_cmd_pct_{0.0};
+
+    PIDController pid_;
+    std::chrono::steady_clock::time_point start_time_;
+    std::vector<TelemetryRecord> history_;
+};
