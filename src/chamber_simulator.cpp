@@ -54,3 +54,16 @@ void ChamberSimulator::injectFaultPressure(double fault_pressure_mtorr) {
     if (pressure_mtorr_ > max_safe_pressure_mtorr_ || pressure_mtorr_ < min_safe_pressure_mtorr_) {
         state_ = ChamberState::FAULT;
         valve_cmd_pct_ = 0.0;
+    }
+}
+
+bool ChamberSimulator::clearFault() {
+    std::lock_guard<std::mutex> lock(mtx_);
+    if (state_ != ChamberState::FAULT) {
+        return false;
+    }
+    if (pressure_mtorr_ > max_safe_pressure_mtorr_ || pressure_mtorr_ < min_safe_pressure_mtorr_) {
+        return false;
+    }
+    pid_.reset();
+    state_ = ChamberState::IDLE;
