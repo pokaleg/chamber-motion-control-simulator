@@ -11,3 +11,22 @@ ChamberSimulator::ChamberSimulator(double max_safe_pressure_mtorr,
     : max_safe_pressure_mtorr_(max_safe_pressure_mtorr),
       min_safe_pressure_mtorr_(min_safe_pressure_mtorr),
       pid_(0.0025, 0.0004, 0.0001, -100.0, 100.0, 50000.0) {}
+
+ChamberSimulator::~ChamberSimulator() {
+    stop();
+}
+
+void ChamberSimulator::start() {
+    if (running_.exchange(true)) {
+        return;
+    }
+    start_time_ = std::chrono::steady_clock::now();
+    control_thread_ = std::thread(&ChamberSimulator::controlLoop, this);
+}
+
+void ChamberSimulator::stop() {
+    if (!running_.exchange(false)) {
+        return;
+    }
+    if (control_thread_.joinable()) {
+        control_thread_.join();
