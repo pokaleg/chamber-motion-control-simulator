@@ -45,3 +45,12 @@ bool ChamberSimulator::commandTargetPressure(double target_mtorr) {
     setpoint_mtorr_ = target_mtorr;
     pid_.reset();
     state_ = ChamberState::RAMPING;
+    return true;
+}
+
+void ChamberSimulator::injectFaultPressure(double fault_pressure_mtorr) {
+    std::lock_guard<std::mutex> lock(mtx_);
+    pressure_mtorr_ = fault_pressure_mtorr;
+    if (pressure_mtorr_ > max_safe_pressure_mtorr_ || pressure_mtorr_ < min_safe_pressure_mtorr_) {
+        state_ = ChamberState::FAULT;
+        valve_cmd_pct_ = 0.0;
