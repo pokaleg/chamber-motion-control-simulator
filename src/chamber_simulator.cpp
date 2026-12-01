@@ -83,3 +83,21 @@ double ChamberSimulator::getPressure() const {
 std::vector<TelemetryRecord> ChamberSimulator::getTelemetrySnapshot() const {
     std::lock_guard<std::mutex> lock(mtx_);
     return history_;
+}
+
+bool ChamberSimulator::exportCsv(const std::string& file_path) const {
+    auto snap = getTelemetrySnapshot();
+    std::ofstream out(file_path);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    out << "elapsed_ms,state,setpoint_mtorr,pressure_mtorr,valve_cmd_pct,loop_jitter_us\n";
+    for (const auto& row : snap) {
+        out << std::fixed << std::setprecision(3)
+            << row.elapsed_ms << ","
+            << stateToString(row.state) << ","
+            << row.setpoint_mtorr << ","
+            << row.pressure_mtorr << ","
+            << row.valve_cmd_pct << ","
+            << row.loop_jitter_us << "\n";
