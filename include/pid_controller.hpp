@@ -8,3 +8,15 @@ public:
 
     double compute(double setpoint, double measured, double dt_seconds);
     void reset();
+
+private:
+    double kp_;
+    double ki_;
+    double kd_;
+    double out_min_;
+    double out_max_;
+    double integral_limit_;
+    double prev_error_{0.0};
+    double integral_{0.0};
+    bool has_prev_{false};
+};
